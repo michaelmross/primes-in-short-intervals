@@ -15,15 +15,23 @@ How short an interval can we take and still guarantee a positive proportion of t
 \ge 0.0012709445.
 ```
 
-In particular, the interval contains at least $0.001\,X^{0.515}/\log X$ primes for all sufficiently large $X$.
+In particular, the interval contains at least $0.001 X^{0.515}/\log X$ primes for all sufficiently large $X$.
 
-**Review status.** The theorem is a proposed computer-assisted result. All 440 archived row totals have been checked. Independent review of the proof and recomputation of all the rows remain outstanding.
+**Status.** A second implementation reproduced every basic charge in Theorem 1. All 440 rows agree exactly. The analytic proof remains open to independent review.
 
 ## What has been checked
 
-- A Linux replay reported by Claude reproduced the original code's charges on rows 28–187 and 458–467. It checked the same algorithm under a different compiler.
-- The [second implementation](./independent/README.md) recomputes the signed tree, fixed-cutoff assignments, trilinear decisions, integer acceptance and rounded sums. It shares the original candidate search. The [completed rows](./data/alternate936.csv) are 28–94 and 454. These 68 rows account for 54,441,117 of 9,987,290,555 units (0.5451% of the basic loss). Row 454 visits the first reversal 1,536 times and the later reversal 250 times. Five [negative triples](./independent/branches.cpp) with genuine transfer decisions also agree, including cases of both reversals. Both programs also give the same charge on each of the 7,668 terminal pairs with $b\ge241$. Their subtotal of 2,452,197,357 units is 24.5532% of the basic loss. The archives record row totals, so this is a comparison between programs at the level of pairs. These checks add no complete rows.
-- The [comparison tests](./independent/differential.cpp) cover all 426,433 trilinear entries and 400,000 fixed-cutoff inputs. Three synthetic tests compare the two recursions on every first-prime index and exercise both types of role reversal. Only runs with genuine transfer decisions count towards the recomputed loss.
+The [second implementation](./independent/README.md) evaluates the signed decomposition and its rounding rules separately. It implements its own fixed-cutoff assignments, trilinear tests and integer checks on the proposed monomials and weights. It shares the original linear programming search for candidates.
+
+| Saved run | First-prime indices | Rows | Basic charge in units of $10^{-10}$ |
+| --- | --- | ---: | ---: |
+| [First batch](./data/alternate936.csv) | 28–94 and 454 | 68 | 54,441,117 |
+| [Completion](./data/alternate936_rest.csv) | 95–453 and 455–467 | 372 | 9,932,849,438 |
+| **Total** | **28–467** | **440** | **9,987,290,555** |
+
+The rows are disjoint and exhaustive. The [verifier](./verify.py) compares every charge by index with the original archive. The sum gives a loss of **0.9987290555** and a margin of **0.0012709445**. The two programs can make different intermediate choices. The agreement concerns the basic column used in the theorem. The optional refinements are separate calculations.
+
+Additional checks cover five [negative triples](./independent/branches.cpp) exercising both role reversals, all 7,668 terminal pairs, 426,433 [trilinear entries](./independent/differential.cpp) and 400,000 fixed-cutoff inputs. Synthetic tests compare the two recursions under three artificial decision rules. None of these checks adds to the row total.
 
 ## Why unequal powers help
 
@@ -48,11 +56,11 @@ The resulting score is $2.0136733\ldots$, exceeding the required value of two. T
 
 **Proposition 8** retains the common size of the level set when combining the inequalities. The calculation reduces to finitely many linear programs with rational coefficients. For $(0.068,0.451,0.481)$ the respective optima are
 
-$$
+```math
 P(\beta)=\frac{274066225}{137132387}<2,
 \qquad
 P_*(\beta)=\frac{7745}{3871}>2.
-$$
+```
 
 The [exact solver](./checks/optimize.py) checks both primal and dual certificates for individual configurations. The main sieve uses a faster search with integer acceptance. The proof of Theorem 1 ends in Section 8.
 
@@ -73,13 +81,20 @@ Run these commands from the repository root with Python 3.9 or later. The Python
 
 ~~~sh
 python verify.py
+python independent/run.py --full --check data/alternate936.csv data/alternate936_rest.csv
 python checks/example.py
 python checks/optimize.py 106 188 226 480 --den 1000 --grouped
 python checks/optimize.py 106 188 226 480 --den 1000
 python checks/optimize.py 68 451 481 --den 1000 --show
 ~~~
 
-The first command verifies the stored arithmetic and both worked examples. It does not reconstruct the decisions inside every row. To recompute the sieve with a C++17 compiler and OpenMP, choose the sample or the full run.
+The first command checks the archives, both batches and the worked examples. The second compares the two batches with the row table. To recompute the full basic sum from scratch using the second implementation, use a new output path and run
+
+~~~sh
+python independent/run.py --full --threads 7 --dense --bits 27 --progress --out runs/new_full.csv
+~~~
+
+The following commands replay the original basic algorithm with a C++17 compiler and OpenMP.
 
 ~~~sh
 python checks/replay.py --sample --threads 4
@@ -107,8 +122,6 @@ The sample covers indices 28 through 93, about 0.42% of the total loss. The [rep
 | 8 | How does the finite calculation give the stated exponent? | [Basic replay](./checks/basic936.cpp) · [Second implementation](./independent/README.md) · [Original output](./data/Results_515_M936.zip) |
 | 9 | How can the search and the grid be refined? | [Rational linear programs](./checks/optimize.py) |
 
-The LaTeX source is self-contained. Compile twice with pdfLaTeX or run Tectonic. The optional local metadata package has a fallback in the source.
-
 ## Related work
 
 - L. Guth and J. Maynard, [New large value estimates for Dirichlet polynomials](https://doi.org/10.4007/annals.2026.203.2.6).
@@ -117,5 +130,3 @@ The LaTeX source is self-contained. Compile twice with pdfLaTeX or run Tectonic.
 - R. Li, [The number of primes in short intervals and numerical calculations for Harman’s sieve](https://arxiv.org/abs/2308.04458v8).
 - K. Matomäki, M. Pandey, J. Pliego, J. Teräväinen and M. Wang, [Higher order uniformity of the primes and cancellation of the Möbius function in shorter intervals](https://arxiv.org/abs/2610.09567v1).
 - R. Li, [Large value estimates for Dirichlet polynomials and trilinear sums over short intervals](https://arxiv.org/abs/2610.18923v2).
-
-
