@@ -1,8 +1,8 @@
 # Primes in Intervals of Length $x^{0.515}$ via Unequal Powers of Dirichlet Polynomials
 
-**Michael M. Ross** · Research preprint · Draft for review · Version 2 · December 28, 2026
+**Michael M. Ross** · Research preprint · December 28, 2026
 
-[Paper (PDF, 19 pages)](./primes_in_short_intervals_v2.pdf) · [LaTeX source](./primes_in_short_intervals_v2.tex) · [Numerical checks](#numerical-checks) · [Reproduction guide](./REPRODUCE.md)
+[Paper](./primes_in_short_intervals_v2.pdf) · [Numerical checks](#numerical-checks) · [Reproduction guide](./REPRODUCE.md)
 
 How short an interval can we take and still guarantee a positive proportion of the expected number of primes for every sufficiently large starting point?
 
@@ -118,5 +118,4 @@ The LaTeX source is self-contained. Compile twice with pdfLaTeX or run Tectonic.
 - K. Matomäki, M. Pandey, J. Pliego, J. Teräväinen and M. Wang, [Higher order uniformity of the primes and cancellation of the Möbius function in shorter intervals](https://arxiv.org/abs/2610.09567v1).
 - R. Li, [Large value estimates for Dirichlet polynomials and trilinear sums over short intervals](https://arxiv.org/abs/2610.18923v2).
 
-The acknowledgments in the paper describe the use of ChatGPT in developing the argument, programs and manuscript, and Claude’s review of earlier work.
 
