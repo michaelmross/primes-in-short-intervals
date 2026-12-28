@@ -8,12 +8,12 @@ How short an interval can we take and still guarantee a positive proportion of t
 
 **Theorem 1** gives the proposed lower bound
 
-$$
+```math
 \liminf_{X\to\infty}
 \frac{\log X}{X^{0.515}}\,
-\#\bigl(\mathbb P\cap[X-X^{0.515},X)\bigr)
+\#\bigl(\mathbb{P}\cap[X-X^{0.515},X)\bigr)
 \ge 0.0012709445.
-$$
+```
 
 In particular, the interval contains at least $0.001\,X^{0.515}/\log X$ primes for all sufficiently large $X$.
 
