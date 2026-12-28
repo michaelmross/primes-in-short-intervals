@@ -12,6 +12,8 @@ python verify.py
 
 No compiler is needed. The checker reads the two ZIP files in [data](data/) without unpacking them. It checks their SHA-256 digests, internal manifests and agreement with the eight [source files](src/), allowing exactly the two documented command-line edits to the runner in this revision. It compares completion records with final rows, checks the 936 checkpoint and [CSV table](data/rows936.csv), and adds every charge as an integer. A temporary directory is used to regenerate the [basic-only source](checks/basic936.cpp) from the production solver and compare it byte for byte.
 
+The second implementation has reproduced all 440 basic rows. The verifier checks the two saved CSV digests after normalizing CRLF line endings, enforces the expected indices in each batch and compares each integer charge directly with its archived counterpart. It also verifies the two subtotals (54,441,117 and 9,932,849,438), their sum (9,987,290,555) and the combined counters. The digests and counters identify these particular logs. A fresh run can have different timing and cache statistics.
+
 Supplementary checks cover the grid endpoints, the seventh-power cutoff, the partition counts used for cache sizing, the archived partial replay, 180 sampled common-level witnesses, and a series enclosure for the optional terminal integral. The original production checker uses a second quadrature for the integral and checks the archived summaries.
 
 ~~~sh
@@ -52,6 +54,19 @@ python checks/optimize.py 106 188 226 480 --den 1000 --sharp
 ~~~
 
 ## Run the second implementation
+
+For a quick check of the two saved batches against the row table, use
+
+~~~sh
+python independent/run.py --full --check data/alternate936.csv data/alternate936_rest.csv
+~~~
+
+For a new, complete evaluation of all 440 rows, use an unused output path. This is a lengthy computation and requires a C++17 compiler with OpenMP.
+
+~~~sh
+python independent/run.py --full --threads 7 --dense --bits 27 --progress --out runs/new_full.csv
+python independent/run.py --full --check runs/new_full.csv
+~~~
 
 The [separate guide](independent/README.md) describes the independent signed recursion, the shared proposal search, and checks of arbitrary sets of row indices. The second executable takes no archived row charges as input. The script compares these after computation. It can also validate disjoint CSV files together. The following short command compares both programs on five genuine negative triples and 7,668 terminal pairs.
 
@@ -116,10 +131,6 @@ The archived run used seven threads on Windows x64 with MSVC and took about 5 ho
 
 Interrupt with Ctrl+C and rerun the same command to resume from `runs/M936/progress.json`. Keep the source files and checkpoint unchanged. A completed ZIP in the specified directory is reused. Choose a new `--out` directory to start a fresh run, and avoid simultaneous runs in the same build or output directories. To reproduce the earlier control, substitute `870` for `936` in the runner and use the original checker on its output.
 
-## Continuous integration
-
-The [Ubuntu workflow](.github/workflows/checks.yml) runs the Python verifier, compiles the basic replay and runs its 66-row sample. It also checks a short range of the second implementation and compares the two recursions on five genuine triples, the terminal pairs and three artificial decision schedules. The workflow has been prepared locally. The archived full run is separate from CI.
-
 ## Reading the files
 
 | File | Contents |
@@ -130,6 +141,8 @@ The [Ubuntu workflow](.github/workflows/checks.yml) runs the Python verifier, co
 | [check_tail515.cpp](src/check_tail515.cpp) and [tail515.py](src/tail515.py) | Optional deduction and rational integral bound |
 | [Results_515_M936.zip](data/Results_515_M936.zip) | Original row log `theta515_936.log`, auxiliary logs, summary, build metadata, sources and manifest |
 | [Results_515_M870.zip](data/Results_515_M870.zip) | Control run with the same source and executable digests |
+| [alternate936.csv](data/alternate936.csv) | First 68 rows from the second implementation |
+| [alternate936_rest.csv](data/alternate936_rest.csv) | Remaining 372 rows in completion order |
 | [basic936.log](data/basic936.log) | Saved 66-row basic replay |
 
 In each production log, `row a b c` gives first-prime index `a`, basic charge `b` and common-level charge `c`, before any integral adjustment. Divide charges by $10^{10}$. The historical label “Section 4” in program output denotes the optional common-level test. It refers to the original experiment notes. The production summary's final “margin” uses **both** options. The basic margin is obtained directly from the middle column of the CSV.

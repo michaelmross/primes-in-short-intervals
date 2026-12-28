@@ -218,13 +218,35 @@ def main():
         print(lens, 'grouped' if grouped else 'unrestricted', 'uniform', expected,
               'common level', joint)
     replay(DATA / "basic936.log", rows, (28, 93))
-    # Saved alternative rows
-    subset = (DATA / "alternate936.csv").read_bytes()
-    assert digest(subset) == "abe76482ae104a372cf9cc44992028f26929b98e31e3f2d40e2d71746a66e628"
-    scope = set(range(28, 95)) | {454}
-    _, subtotal, counts = compare_alternate(subset.decode("ascii"), scope)
-    assert subtotal == 54441117 and counts[:2] == [1536, 250]
-    # End alternative rows
+    # The pilot and completion logs must independently match the archived basic
+    # charges, cover their respective scopes exactly, and partition 28..467.
+    first = set(range(28, 95)) | {454}
+    all_indices = set(range(28, 468))
+    batches = [
+        ("alternate936.csv", first, 54441117,
+         "abe76482ae104a372cf9cc44992028f26929b98e31e3f2d40e2d71746a66e628"),
+        ("alternate936_rest.csv", all_indices - first, 9932849438,
+         "372ae1fc5ecf3557d1f6323b950af2d70ce96f0b002ff0631e2c1420de3bf643"),
+    ]
+    seen = {}
+    counters = [0]*6
+    for filename, indices, expected, checksum in batches:
+        # Ignore checkout-specific line endings only.
+        blob = (DATA / filename).read_bytes().replace(b"\r\n", b"\n")
+        assert digest(blob) == checksum, f"Unexpected digest for {filename}"
+        contents = blob.decode("ascii")
+        _, subtotal, counts = compare_alternate(contents, indices)
+        assert subtotal == expected
+        counters = [a+b for a,b in zip(counters, counts)]
+        for rec in csv.DictReader(contents.splitlines()):
+            i = int(rec["index"])
+            assert i not in seen and i in indices, f"Repeated or misplaced row {i}"
+            seen[i] = int(rec["basic"])
+            assert seen[i] == rows[i][0], f"Basic charge at {i} differs from archive"
+    assert set(seen) == all_indices and sum(seen.values()) == basic
+    assert counters == [2212066, 390029999, 60431666, 50329580, 1039650627321, 74999357881]
+    print(f"Second implementation: {len(seen)} of {len(rows)} basic rows agree exactly. "
+          f"Total {sum(seen.values())}, margin {SCALE-sum(seen.values())}.")
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([sys.executable, "-B", str(ROOT / "checks/prepare_basic.py"), str(SRC)],
                        cwd=tmp, check=True)
