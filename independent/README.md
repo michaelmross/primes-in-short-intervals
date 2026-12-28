@@ -47,20 +47,20 @@ The CSV contains the index, charge in units of $10^{-10}$, first and late revers
 
 ## Continue from saved rows
 
-To compute just the remaining rows, start at the repository root. The full run can be lengthy. For a fresh recomputation of every row, omit the `--resume-from` option and its filenames.
+To repeat the 372-row completion run from the first 68 rows, use the commands below. For an entirely new run, omit the resume option and its filename. Keep new output separate from the two saved batches.
 
 ~~~sh
 python verify.py
-python independent/run.py --full --resume-from data/alternate936.csv --threads 7 --dense --bits 27 --progress --out runs/rest.csv
-python independent/run.py --full --check data/alternate936.csv runs/rest.csv
+python independent/run.py --full --resume-from data/alternate936.csv --threads 7 --dense --bits 27 --progress --out runs/repeat372.csv
+python independent/run.py --full --check data/alternate936.csv runs/repeat372.csv
 ~~~
 
 If the long calculation stops after writing complete rows, check the partial output and resume into a **new** file.
 
 ~~~sh
-python independent/run.py --check data/alternate936.csv runs/rest.csv
-python independent/run.py --full --resume-from data/alternate936.csv runs/rest.csv --threads 7 --dense --bits 27 --progress --out runs/rest2.csv
-python independent/run.py --full --check data/alternate936.csv runs/rest.csv runs/rest2.csv
+python independent/run.py --check data/alternate936.csv runs/repeat372.csv
+python independent/run.py --full --resume-from data/alternate936.csv runs/repeat372.csv --threads 7 --dense --bits 27 --progress --out runs/repeat2.csv
+python independent/run.py --full --check data/alternate936.csv runs/repeat372.csv runs/repeat2.csv
 ~~~
 
 Each input must have at least one complete row, with no truncated records or overlapping indices. The Python driver checks each saved charge before passing only the missing **indices** to the new executable. It verifies the combined scope at the end. Each output contains just the rows computed in that invocation. A request for an already complete set of indices creates no file.
@@ -95,20 +95,20 @@ The two branch tests load the original recursion in addition to the separate imp
 
 ## Saved comparison
 
-The [completed rows](../data/alternate936.csv) are 28–94 and 454. These 68 rows account for 54,441,117 of 9,987,290,555 units (0.5451% of the basic loss). Row 454 visits the first reversal 1,536 times and the later reversal 250 times. Five [negative triples](../independent/branches.cpp) with genuine transfer decisions also agree, including cases of both reversals. Both programs also give the same charge on each of the 7,668 terminal pairs with $b\ge241$. Their subtotal of 2,452,197,357 units is 24.5532% of the basic loss. The archives record row totals, so this is a comparison between programs at the level of pairs. These checks add no complete rows.
-
-The CSV retains one completed record per index, sorted by the first prime. Duplicate computations were compared before inclusion. These tests were run on Windows with MSVC. The direct cache was used for rows 28–94. Row 454 used one thread with the dense cache and a 25-bit direct table. Its charge includes the cost of both reversal decisions where required by the signed decomposition. The counts include branches which were tried and then discarded in taking a minimum.
-
-To reproduce that particular row use the following command.
+Both batches are complete. The [first file](../data/alternate936.csv) contains rows 28–94 and 454. The [second file](../data/alternate936_rest.csv) contains rows 95–453 and 455–467 in completion order. Each row is compared by its index. All 440 integer charges match the original basic column.
 
 ~~~sh
-python independent/run.py --rows 454 --threads 1 --dense --bits 25 --progress --out runs/row454.csv
+python independent/run.py --full --check data/alternate936.csv data/alternate936_rest.csv
 ~~~
 
-The saved comparison already includes this row. Keep the new result separate when checking disjoint files.
+| Quantity | First 68 | Remaining 372 | All 440 |
+| --- | ---: | ---: | ---: |
+| Integer charge | 54,441,117 | 9,932,849,438 | 9,987,290,555 |
+| First reversals | 1,536 | 2,210,530 | 2,212,066 |
+| Later reversals | 250 | 390,029,749 | 390,029,999 |
+| G checks | 6,253,065 | 54,178,601 | 60,431,666 |
+| Trilinear acceptances | 1,039,219 | 49,290,361 | 50,329,580 |
 
-~~~sh
-python independent/run.py --check data/alternate936.csv
-~~~
+The first batch used a direct cache for rows 28–94. Row 454 used one thread with the dense cache and a 25-bit direct table. The second batch used seven threads. The two batches include repeated list evaluations. Counters are diagnostic and depend on the cache and scheduling. The seconds in parallel rows overlap, so their sum is not elapsed time.
 
-The top-level verifier also checks the digest, the expected indices and the exact subtotal. The timing column depends on other work on the same machine.
+The second implementation requires fresh integer approval of each proposed G success. The floating-point search is shared. Full row agreement leaves both the analytic transfer and the translation of the mathematical argument into acceptance rules open to scrutiny. The optional common-level column and terminal integral replacement are outside this comparison.
